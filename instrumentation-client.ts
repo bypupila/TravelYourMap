@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
+import { sentryCompatibilityOptions } from "@/lib/sentry-options";
 import posthog from "posthog-js";
 import { isPrivateCapabilityPath, sanitizeSentryEvent } from "@/lib/sentry-sanitize";
 
@@ -106,6 +107,7 @@ if (posthogToken && !startsOnPrivateCapability && (isProduction || enablePostHog
 }
 
 Sentry.init({
+  ...sentryCompatibilityOptions,
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
   enabled:
     process.env.NEXT_PUBLIC_SENTRY_ENABLED === "1" &&
@@ -115,12 +117,13 @@ Sentry.init({
     process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ||
     process.env.NEXT_PUBLIC_VERCEL_ENV ||
     process.env.NODE_ENV,
-  integrations: startsOnPrivateCapability ? [] : [Sentry.replayIntegration()],
+  integrations: [
+    Sentry.browserSessionIntegration({ lifecycle: "route" }),
+    ...(startsOnPrivateCapability ? [] : [Sentry.replayIntegration()]),
+  ],
   tracesSampleRate: startsOnPrivateCapability ? 0 : 0.1,
-  enableLogs: false,
   replaysSessionSampleRate: startsOnPrivateCapability ? 0 : 0.01,
   replaysOnErrorSampleRate: startsOnPrivateCapability ? 0 : 1.0,
-  sendDefaultPii: false,
   beforeSend(event) {
     return sanitizeSentryEvent(event);
   },
