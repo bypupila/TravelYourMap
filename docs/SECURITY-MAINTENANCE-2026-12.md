@@ -29,19 +29,31 @@ No database migration, payment catalog or product UI change is included.
 - Lint: zero errors; ten navigation warnings on existing source lines.
 - Secret scan, workflow pins, package age (919 lock entries) and YouTube embed
   audit pass.
-- Local `/map?channelId=demo-channel` requires DATABASE_URL and cannot render
-  without the deployment environment. The server reports that missing setting;
-  this is not recorded as a successful map check. Preview with the existing
-  environment, authenticated flows and responsive review remain required.
+- Local `/map?channelId=demo-channel` requires DATABASE_URL. The deployed preview
+  with its existing environment renders the globe and 78 countries/125 videos;
+  home, map and login checked at 1280px and 375px without horizontal overflow.
+  Public home has one H1 and the existing production canonical. Existing CSP
+  blocks the Vercel toolbar; no policy was weakened for the extension.
+- A dedicated free viewer was created through normal registration, authorized
+  by the owner and saved only in 1Password. Production registration/login passed
+  17 checks. The preview uses a distinct user ID/database fixture; its normal
+  registration/login passed 18 checks including Vercel protection bootstrap.
+  Secure session cookies, private consents, unpaid plan, logout/relogin and
+  rejection of admin writes, creator credential flow and tampered sessions pass.
+  Browser login redirects to the demo map and authenticated APIs return 200.
+  See `docs/QA-AUTH.md` and `scripts/qa-auth.mjs` for repeatable checks and limits.
 
-No credentials were copied into this worktree. No email or paid transaction
-was sent by the local checks.
+No credentials were copied into this worktree. No paid transaction was made.
+Normal registration may send the application's welcome email to the QA alias;
+no manual third-party message was sent. Creator activation, imports, paid
+checkout/webhooks and recovery email delivery remain outside viewer coverage.
 
 ## Rollback
 
 Keep the baseline production deployment as the previous Vercel artifact. Promote
-it to restore the prior artifact, then revert this patch as a unit. There are no
-data changes to undo. The old dependency graph has known advisories, so use that
+it to restore the prior artifact, then revert this patch as a unit. No schema
+migration is included; the QA fixtures are ordinary free viewer accounts and
+need no rollback. The old dependency graph has known advisories, so use that
 artifact only while repairing an observed regression.
 
 ## References
