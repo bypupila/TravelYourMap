@@ -4,6 +4,7 @@
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
 import * as Sentry from "@sentry/nextjs";
+import { sentryCompatibilityOptions } from "./src/lib/sentry-options";
 import { sanitizeSentryEvent } from "./src/lib/sentry-sanitize";
 
 const sentryRuntimeAllowed =
@@ -12,11 +13,10 @@ const sentryEnabled =
   process.env.SENTRY_ENABLED === "1" && Boolean(process.env.SENTRY_DSN) && sentryRuntimeAllowed;
 
 Sentry.init({
+  ...sentryCompatibilityOptions,
   dsn: process.env.SENTRY_DSN,
   enabled: sentryEnabled,
   environment: process.env.SENTRY_ENVIRONMENT || process.env.VERCEL_ENV || process.env.NODE_ENV,
   tracesSampleRate: 0.1,
-  enableLogs: false,
-  sendDefaultPii: false,
   beforeSend: sanitizeSentryEvent,
 });
